@@ -22,6 +22,13 @@
                     <div class="actions">
                         <a class="btn btn-outline btn-sm" href="{{ route('admin.program.edit', $p) }}">Ubah</a>
                         <a class="btn btn-outline btn-sm" href="{{ route('admin.laporan.index', $p) }}">Laporan dana ({{ $p->fund_reports_count }})</a>
+                        @if (! $p->is_running)
+                            <form method="POST" action="{{ route('admin.program.destroy', $p) }}" onsubmit="return confirm({{ \Illuminate\Support\Js::from('Hapus program "' . $p->title . '"? Semua data donasi dan laporan dana terkait juga akan terhapus.') }})">
+                                @csrf
+                                @method('DELETE')
+                                <button class="btn btn-danger btn-sm" type="submit">Hapus</button>
+                            </form>
+                        @endif
                     </div>
                 </td>
             </tr>

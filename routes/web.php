@@ -45,7 +45,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::post('donasi/{donation}/verifikasi', [Admin\DonationController::class, 'verify'])->name('donasi.verify');
         Route::post('donasi/{donation}/tolak', [Admin\DonationController::class, 'reject'])->name('donasi.reject');
 
-        Route::resource('program', Admin\ProgramController::class)->except(['show', 'destroy']);
+        Route::resource('program', Admin\ProgramController::class)->except(['show']);
 
         Route::get('program/{program}/laporan', [Admin\FundReportController::class, 'index'])->name('laporan.index');
         Route::post('program/{program}/laporan', [Admin\FundReportController::class, 'store'])->name('laporan.store');

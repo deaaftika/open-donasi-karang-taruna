@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Program;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 
 class ProgramController extends Controller
@@ -50,6 +51,34 @@ class ProgramController extends Controller
         $program->update($data);
 
         return redirect()->route('admin.program.index')->with('success', 'Program diperbarui.');
+    }
+
+    public function destroy(Program $program)
+    {
+        if ($program->is_running) {
+            return back()->with('error', 'Program yang masih berjalan tidak dapat dihapus. Ubah status menjadi selesai terlebih dahulu.');
+        }
+
+        if ($program->image_path) {
+            Storage::disk('public')->delete($program->image_path);
+        }
+
+        foreach ($program->donations()->whereNotNull('proof_path')->pluck('proof_path') as $path) {
+            Storage::disk('local')->delete($path);
+        }
+
+        foreach ($program->fundReports()->get(['proof_path', 'photo_path']) as $report) {
+            if ($report->proof_path) {
+                Storage::disk('local')->delete($report->proof_path);
+            }
+            if ($report->photo_path) {
+                Storage::disk('public')->delete($report->photo_path);
+            }
+        }
+
+        $program->delete();
+
+        return redirect()->route('admin.program.index')->with('success', 'Program dihapus.');
     }
 
     private function validated(Request $request): array
