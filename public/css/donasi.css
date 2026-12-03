@@ -164,7 +164,10 @@ textarea { min-height: 110px; resize: vertical; }
 .pay-detail .acc { padding: .5rem 0; border-top: 1px solid var(--navy-line); }
 .pay-detail .acc:first-of-type { border-top: 0; }
 .pay-detail .num { font-size: 1.15rem; font-weight: 800; letter-spacing: .02em; color: var(--navy-dark); }
-.qris-img { max-width: 240px; border-radius: 8px; background: #fff; padding: .5rem; }
+.qris-wrap { display: flex; flex-direction: column; align-items: center; text-align: center; }
+.qris-box { background: #fff; border: 1px solid var(--navy-line); border-radius: 10px; padding: 1.25rem; text-align: center; width: 100%; max-width: 280px; margin: 0 auto; }
+.qris-logo { font-size: 1.35rem; font-weight: 800; letter-spacing: .08em; color: #17212f; margin-bottom: .75rem; }
+.qris-img { width: 210px; max-width: 100%; height: auto; margin-inline: auto; display: block; }
 
 /* ---------- Alerts ---------- */
 .alert { padding: .8rem 1rem; border-radius: 8px; margin: 1rem 0; font-weight: 600; }

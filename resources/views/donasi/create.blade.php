@@ -57,12 +57,17 @@
                         @endforeach
                     @endif
                     @if (isset($m['image']))
-                        <p style="margin-bottom:.5rem">Pindai kode QRIS ini, lalu unggah bukti pembayarannya di bawah.</p>
-                        @if (file_exists(public_path($m['image'])))
-                            <img class="qris-img" src="{{ asset($m['image']) }}" alt="Kode QRIS Karang Taruna Kecamatan Bengkalis">
-                        @else
-                            <div class="alert alert-warn" style="margin:0">Gambar QRIS belum dipasang. Letakkan di public/{{ $m['image'] }}.</div>
-                        @endif
+                        <div class="qris-wrap">
+                            <p style="margin-bottom:.75rem">Pindai kode QRIS ini, lalu unggah bukti pembayarannya di bawah.</p>
+                            @if (file_exists(public_path($m['image'])))
+                                <div class="qris-box">
+                                    <div class="qris-logo" aria-hidden="true">QRIS</div>
+                                    <img class="qris-img" src="{{ asset($m['image']) }}" alt="Kode QRIS Karang Taruna Kecamatan Bengkalis">
+                                </div>
+                            @else
+                                <div class="alert alert-warn" style="margin:0">Gambar QRIS belum dipasang. Letakkan di public/{{ $m['image'] }}.</div>
+                            @endif
+                        </div>
                     @endif
                 </div>
             @endforeach
