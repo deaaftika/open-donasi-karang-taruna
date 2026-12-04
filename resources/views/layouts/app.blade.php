@@ -18,7 +18,19 @@
                 <a href="{{ route('home') }}" @class(['active' => request()->routeIs('home')])>Beranda</a>
                 <a href="{{ route('program.index') }}" @class(['active' => request()->routeIs('program.*')])>Program</a>
                 <a href="{{ route('donasi.track') }}" @class(['active' => request()->routeIs('donasi.track')])>Cek donasi</a>
-                <a class="nav-admin" href="{{ route('admin.login') }}">Login Admin</a>
+                @auth
+                    @if (auth()->user()->is_admin)
+                        <a class="nav-login" href="{{ route('admin.dashboard') }}">Panel Admin</a>
+                        <form class="nav-logout" method="POST" action="{{ route('user.logout') }}">
+                            @csrf
+                            <button type="submit">Keluar</button>
+                        </form>
+                    @else
+                        <a href="{{ route('user.account') }}" @class(['active' => request()->routeIs('user.account')])>Akun</a>
+                    @endif
+                @else
+                    <a class="nav-login" href="{{ route('user.login') }}">Masuk</a>
+                @endauth
             </nav>
         </div>
     </header>
@@ -36,8 +48,7 @@
 
     <footer class="site-footer">
         <div class="container">
-            <p style="margin:0">Open Donasi adalah bagian dari <a href="{{ config('donasi.portal_url') }}">portal {{ config('donasi.portal_name') }}</a>.
-            Dana yang terkumpul dilaporkan penggunaannya di halaman setiap program.</p>
+            <p style="margin:0">Open Donasi Karang Taruna</p>
         </div>
     </footer>
 </body>

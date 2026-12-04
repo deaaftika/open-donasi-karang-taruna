@@ -128,6 +128,47 @@
             amount.value = digits ? Number(digits).toLocaleString('id-ID') : '';
         });
         if (amount.value) { amount.dispatchEvent(new Event('input')); }
+
+        // Kompres bukti pembayaran besar otomatis di browser agar tidak gagal upload.
+        var proofInput = document.getElementById('proof');
+        var form = amount.closest('form');
+        var compressing = false;
+        if (proofInput && form) {
+            form.addEventListener('submit', function (e) {
+                if (compressing) return;
+                var file = proofInput.files && proofInput.files[0];
+                if (!file || !file.type.startsWith('image/') || file.size <= 1200 * 1024) return;
+
+                e.preventDefault();
+                compressing = true;
+                var img = new Image();
+                var url = URL.createObjectURL(file);
+                img.onload = function () {
+                    URL.revokeObjectURL(url);
+                    var w = img.width, h = img.height, maxDim = 1600;
+                    if (w > maxDim || h > maxDim) {
+                        var ratio = Math.min(maxDim / w, maxDim / h);
+                        w = Math.round(w * ratio);
+                        h = Math.round(h * ratio);
+                    }
+                    var canvas = document.createElement('canvas');
+                    canvas.width = w;
+                    canvas.height = h;
+                    canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+                    canvas.toBlob(function (blob) {
+                        if (blob && blob.size < file.size) {
+                            var name = file.name.replace(/\.[^.]+$/, '') + '.jpg';
+                            var dt = new DataTransfer();
+                            dt.items.add(new File([blob], name, { type: 'image/jpeg', lastModified: Date.now() }));
+                            proofInput.files = dt.files;
+                        }
+                        form.submit();
+                    }, 'image/jpeg', 0.82);
+                };
+                img.onerror = function () { URL.revokeObjectURL(url); form.submit(); };
+                img.src = url;
+            });
+        }
     })();
 </script>
 @endsection

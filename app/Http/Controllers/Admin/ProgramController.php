@@ -91,7 +91,10 @@ class ProgramController extends Controller
             'description' => ['required', 'string'],
             'target_amount' => ['required', 'integer', 'min:1'],
             'status' => ['required', Rule::in(['berjalan', 'selesai'])],
-            'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:3072'],
+            'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
+        ], [
+            'image.max' => 'Ukuran gambar program maksimal 5 MB.',
+            'image.uploaded' => 'Gambar gagal diunggah. Pastikan ukuran file maksimal 5 MB.',
         ]);
     }
 }

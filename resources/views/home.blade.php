@@ -6,31 +6,13 @@
     <div class="container">
         <div>
             <h1>Berbagi untuk warga Bengkalis, dengan laporan yang bisa Anda baca.</h1>
-            <p>Pilih program, isi nominal sesuai kemampuan, lalu unggah bukti pembayaran. Tidak perlu membuat akun.
-               Setiap rupiah yang terverifikasi tercatat dan penggunaannya dilaporkan per program.</p>
+            <p>Pilih program kebaikan, salurkan donasi sesuai kemampuan, lalu unggah bukti pembayaran.
+               Setiap rupiah yang terverifikasi tercatat dan penggunaannya dilaporkan secara transparan per program.</p>
             <div class="hero-actions">
                 <a class="btn btn-accent" href="{{ route('program.index') }}">Pilih program donasi</a>
                 <a class="btn btn-outline" href="{{ route('donasi.track') }}">Cek status donasi saya</a>
             </div>
         </div>
-
-        <aside class="ledger" aria-label="Ringkasan donasi">
-            <h2>Dana terkumpul</h2>
-            <p class="total">Rp {{ number_format($stats['collected'], 0, ',', '.') }}</p>
-            <p class="sub">dari {{ $stats['donors'] }} donasi terverifikasi di {{ $stats['programs'] }} program</p>
-            @if ($recent->isNotEmpty())
-                <ul>
-                    @foreach ($recent as $d)
-                        <li>
-                            <span>{{ $d->public_name }}<small>{{ $d->program->title }}</small></span>
-                            <span>Rp {{ number_format($d->amount, 0, ',', '.') }}</span>
-                        </li>
-                    @endforeach
-                </ul>
-            @else
-                <p class="muted" style="padding-bottom:.75rem">Belum ada donasi terverifikasi. Jadilah yang pertama.</p>
-            @endif
-        </aside>
     </div>
 </section>
 

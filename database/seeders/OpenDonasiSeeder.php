@@ -12,7 +12,7 @@ class OpenDonasiSeeder extends Seeder
     public function run(): void
     {
         // Akun admin (satu orang, mis. bendahara). GANTI kata sandi setelah login pertama.
-        $admin = User::firstOrNew(['email' => env('ADMIN_EMAIL', 'admin@karangtaruna.test')]);
+        $admin = User::firstOrNew(['email' => env('ADMIN_EMAIL', 'adminopendonasi@gmail.com')]);
         $admin->forceFill([
             'name' => 'Admin Open Donasi',
             'password' => Hash::make(env('ADMIN_PASSWORD', 'ganti-saya-123')),

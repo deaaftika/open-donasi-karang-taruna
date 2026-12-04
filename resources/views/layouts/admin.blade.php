@@ -8,7 +8,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="{{ asset('css/donasi.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/donasi.css') }}?v={{ filemtime(public_path('css/donasi.css')) }}">
 </head>
 <body>
 <div class="admin">
@@ -19,7 +19,10 @@
             <a href="{{ route('admin.donasi.index') }}" @class(['active' => request()->routeIs('admin.donasi.*')])>Donasi</a>
             <a href="{{ route('admin.program.index') }}" @class(['active' => request()->routeIs('admin.program.*') || request()->routeIs('admin.laporan.*')])>Program</a>
             <a href="{{ route('admin.rekap') }}" @class(['active' => request()->routeIs('admin.rekap')])>Rekap</a>
-            <a href="{{ route('home') }}" target="_blank" rel="noopener">Lihat website</a>
+            <form method="POST" action="{{ route('admin.view-site') }}" style="margin:0">
+                @csrf
+                <button type="submit" class="nav-link-btn">Lihat website</button>
+            </form>
         </nav>
 
         <form class="logout-form" method="POST" action="{{ route('admin.logout') }}">

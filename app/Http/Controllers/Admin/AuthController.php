@@ -41,4 +41,13 @@ class AuthController extends Controller
 
         return redirect()->route('home');
     }
+
+    public function viewSite(Request $request)
+    {
+        Auth::logout();
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
+
+        return redirect()->route('home');
+    }
 }

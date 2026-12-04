@@ -25,12 +25,16 @@
 html { scroll-behavior: smooth; }
 body {
     margin: 0;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
     font-family: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
     color: var(--ink);
     background: var(--bg);
     line-height: 1.6;
     font-size: 16px;
 }
+main { flex: 1; }
 a { color: var(--navy); }
 img { max-width: 100%; display: block; }
 h1, h2, h3 { line-height: 1.25; color: var(--navy-dark); margin: 0 0 .5em; }
@@ -40,19 +44,26 @@ h3 { font-size: 1.1rem; font-weight: 700; }
 p { margin: 0 0 1em; }
 :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 
-.container { width: min(1120px, 100% - 2rem); margin-inline: auto; }
+.container { width: 100%; padding-inline: clamp(1rem, 3vw, 3rem); margin-inline: auto; }
 .narrow { width: min(720px, 100% - 2rem); margin-inline: auto; }
 
 /* ---------- Header ---------- */
 .site-header { background: var(--navy-dark); color: #fff; position: sticky; top: 0; z-index: 1000; border-bottom: 1px solid rgba(255,255,255,.1); box-shadow: 0 2px 10px rgba(10, 33, 66, .18); }
-.site-header .container { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .85rem 0; flex-wrap: wrap; }
+.site-header .container { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding-block: .85rem; flex-wrap: wrap; }
 .brand { color: #fff; text-decoration: none; font-weight: 800; font-size: 1.25rem; letter-spacing: -.01em; }
 .brand small { display: block; font-weight: 500; font-size: .78rem; color: #b9cbe6; letter-spacing: 0; }
 .nav { display: flex; align-items: center; gap: .35rem; flex-wrap: wrap; }
 .nav a { color: #dce6f5; text-decoration: none; padding: .5rem .85rem; border-radius: 8px; font-weight: 600; font-size: .95rem; }
 .nav a:hover, .nav a.active { background: rgba(255,255,255,.12); color: #fff; }
-.nav a.nav-admin { margin-left: .35rem; border: 1px solid rgba(255,255,255,.35); color: #fff; }
-.nav a.nav-admin:hover { background: var(--accent); border-color: var(--accent); color: #2a2000; }
+.nav a.nav-login { margin-left: .35rem; background: var(--accent); color: #2a2000; font-weight: 700; }
+.nav a.nav-login:hover { background: var(--accent-dark); color: #2a2000; }
+.nav-user { color: #b9cbe6; font-size: .9rem; font-weight: 600; padding: .5rem .5rem .5rem .85rem; }
+.nav-logout { margin: 0; }
+.nav-logout button {
+    background: transparent; color: #dce6f5; border: 1px solid rgba(255,255,255,.35);
+    border-radius: 8px; padding: .45rem .8rem; font: inherit; font-weight: 600; font-size: .9rem; cursor: pointer;
+}
+.nav-logout button:hover { background: rgba(255,255,255,.12); color: #fff; }
 
 /* ---------- Buttons ---------- */
 .btn {
@@ -71,11 +82,18 @@ p { margin: 0 0 1em; }
 .btn-block { width: 100%; }
 
 /* ---------- Hero ---------- */
-.hero { background: var(--navy); color: #fff; padding: 3rem 0 3.5rem; }
-.hero .container { display: grid; grid-template-columns: 1.2fr 1fr; gap: 2.5rem; align-items: center; }
-.hero h1 { color: #fff; }
-.hero p { color: #cfdcf0; max-width: 52ch; font-size: 1.05rem; }
-.hero-actions { display: flex; gap: .75rem; flex-wrap: wrap; margin-top: 1.5rem; }
+.hero {
+    background:
+        linear-gradient(90deg, rgba(7, 21, 45, .88) 0%, rgba(15, 46, 90, .58) 52%, rgba(15, 46, 90, .22) 100%),
+        url('../images/hero-bg.jpg') right center / cover no-repeat var(--navy-dark);
+    color: #fff;
+    padding: 3.25rem 0 3.75rem;
+    text-align: left;
+}
+.hero .container { display: grid; grid-template-columns: 1fr; gap: 2rem; align-items: center; justify-items: start; }
+.hero h1 { color: #fff; max-width: 24ch; margin-inline: 0; }
+.hero p { color: #dce7f7; max-width: 58ch; margin-inline: 0; font-size: 1.05rem; }
+.hero-actions { display: flex; gap: .75rem; flex-wrap: wrap; justify-content: flex-start; margin-top: 1.5rem; }
 .hero .btn-outline { color: #fff; border-color: rgba(255,255,255,.55); }
 .hero .btn-outline:hover { background: rgba(255,255,255,.1); }
 
@@ -127,7 +145,7 @@ p { margin: 0 0 1em; }
 .muted { color: var(--muted); }
 
 /* ---------- Program detail ---------- */
-.detail { display: grid; grid-template-columns: 1.6fr 1fr; gap: 1.5rem; align-items: start; padding: 2rem 0; }
+.detail { max-width: 1120px; display: grid; grid-template-columns: 1.6fr 1fr; gap: 1.5rem; align-items: start; padding: 2rem 0; }
 .detail .cover { border-radius: var(--radius); overflow: hidden; margin-bottom: 1.25rem; }
 .side-sticky { position: sticky; top: 5.5rem; }
 .big-number { font-size: 1.7rem; font-weight: 800; color: var(--navy); margin: 0; }
@@ -211,6 +229,10 @@ dl.kv dd { margin: 0; font-weight: 600; word-break: break-word; }
 .login-wrap { min-height: 100vh; display: grid; place-items: center; background: var(--navy); padding: 1rem; }
 .login-card { background: #fff; border-radius: var(--radius); padding: 2rem; width: min(400px, 100%); }
 
+.site-footer .container { display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; gap: .5rem; }
+.footer-admin { font-weight: 600; text-decoration: none; }
+.footer-admin:hover { text-decoration: underline; }
+
 @media (max-width: 860px) {
     .hero .container, .detail { grid-template-columns: 1fr; }
     .side-sticky { position: static; }
@@ -227,6 +249,11 @@ dl.kv dd { margin: 0; font-weight: 600; word-break: break-word; }
 .pager { display: flex; align-items: center; justify-content: center; gap: 1rem; margin-top: 1.25rem; flex-wrap: wrap; }
 /* Tombol Keluar di bagian bawah sidebar admin */
 .admin-side { display: flex; flex-direction: column; position: sticky; top: 0; height: 100vh; }
+.admin-side .nav-link-btn {
+    width: 100%; text-align: left; background: transparent; border: 0; cursor: pointer;
+    color: #d6e2f3; padding: .6rem .8rem; border-radius: 8px; font: inherit; font-weight: 600;
+}
+.admin-side .nav-link-btn:hover { background: rgba(255,255,255,.13); color: #fff; }
 .logout-form { margin-top: auto; padding-top: 1rem; border-top: 1px solid rgba(255,255,255,.2); }
 .logout-form button {
     width: 100%; padding: .65rem .8rem; border-radius: 8px; cursor: pointer;
@@ -234,6 +261,10 @@ dl.kv dd { margin: 0; font-weight: 600; word-break: break-word; }
     border: 2px solid rgba(255,255,255,.55);
 }
 .logout-form button:hover { background: rgba(255,255,255,.13); }
+
+.site-footer .container { display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; gap: .5rem; }
+.footer-admin { font-weight: 600; text-decoration: none; }
+.footer-admin:hover { text-decoration: underline; }
 
 @media (max-width: 860px) {
     .admin-side { position: static; height: auto; }

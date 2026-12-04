@@ -25,7 +25,7 @@
             <input type="password" id="password" name="password" required autocomplete="current-password">
         </div>
         <div class="field">
-            <label class="check"><input type="checkbox" name="remember" value="1"><span>Ingat saya di perangkat ini</span></label>
+            <label class="check"><input type="checkbox" name="remember" value="1" @checked(old('remember', true))><span>Ingat saya di perangkat ini</span></label>
         </div>
         <button class="btn btn-primary btn-block" type="submit">Masuk</button>
         <p style="margin:1rem 0 0;text-align:center"><a href="{{ route('home') }}">Kembali ke Open Donasi</a></p>

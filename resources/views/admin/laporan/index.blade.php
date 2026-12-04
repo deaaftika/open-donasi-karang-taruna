@@ -12,7 +12,7 @@
     <div class="stat"><p>Saldo tersedia</p><strong>Rp {{ number_format($balance, 0, ',', '.') }}</strong></div>
 </div>
 
-<form class="panel" method="POST" enctype="multipart/form-data" style="max-width:720px" action="{{ route('admin.laporan.store', $program) }}">
+<form class="panel" method="POST" enctype="multipart/form-data" style="max-width:860px;margin-inline:auto" action="{{ route('admin.laporan.store', $program) }}">
     @csrf
     <h2>Catat penyaluran</h2>
     <p class="muted">Jumlah tidak boleh melebihi saldo tersedia. Catatan yang sudah disimpan tidak bisa dihapus, hanya dibatalkan dengan alasan.</p>
@@ -136,6 +136,61 @@
             amount.value = digits ? Number(digits).toLocaleString('id-ID') : '';
         });
         if (amount.value) { amount.dispatchEvent(new Event('input')); }
+
+        // Kompres gambar besar otomatis di browser agar tidak melebihi batas upload server (8 MB).
+        var form = amount.closest('form');
+        var compressing = false;
+        function compressImage(file, maxDim, quality) {
+            return new Promise(function (resolve) {
+                if (!file || !file.type.startsWith('image/') || file.size <= 1200 * 1024) {
+                    return resolve(file);
+                }
+                var img = new Image();
+                var url = URL.createObjectURL(file);
+                img.onload = function () {
+                    URL.revokeObjectURL(url);
+                    var w = img.width, h = img.height;
+                    if (w > maxDim || h > maxDim) {
+                        var ratio = Math.min(maxDim / w, maxDim / h);
+                        w = Math.round(w * ratio);
+                        h = Math.round(h * ratio);
+                    }
+                    var canvas = document.createElement('canvas');
+                    canvas.width = w;
+                    canvas.height = h;
+                    canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+                    canvas.toBlob(function (blob) {
+                        if (!blob || blob.size >= file.size) return resolve(file);
+                        var name = file.name.replace(/\.[^.]+$/, '') + '.jpg';
+                        resolve(new File([blob], name, { type: 'image/jpeg', lastModified: Date.now() }));
+                    }, 'image/jpeg', quality);
+                };
+                img.onerror = function () { URL.revokeObjectURL(url); resolve(file); };
+                img.src = url;
+            });
+        }
+
+        form.addEventListener('submit', function (e) {
+            if (compressing) return;
+            var inputs = ['proof', 'photo'].map(function (id) { return document.getElementById(id); });
+            var needsCompress = inputs.some(function (inp) {
+                return inp && inp.files && inp.files[0] && inp.files[0].size > 1200 * 1024;
+            });
+            if (!needsCompress) return;
+
+            e.preventDefault();
+            compressing = true;
+            Promise.all(inputs.map(function (inp) {
+                if (!inp || !inp.files || !inp.files[0]) return Promise.resolve();
+                return compressImage(inp.files[0], 1600, 0.82).then(function (compressed) {
+                    var dt = new DataTransfer();
+                    dt.items.add(compressed);
+                    inp.files = dt.files;
+                });
+            })).then(function () {
+                form.submit();
+            });
+        });
     })();
 </script>
 @endsection

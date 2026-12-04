@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin;
+use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DonationController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\ProgramController;
@@ -29,6 +30,14 @@ Route::post('/program/{program}/donasi', [DonationController::class, 'store'])
 Route::get('/donasi/{code}/terima-kasih', [DonationController::class, 'success'])->middleware('throttle:30,1')->name('donasi.success');
 Route::get('/cek-donasi', [DonationController::class, 'track'])->middleware('throttle:30,1')->name('donasi.track');
 
+// ---- Autentikasi Donatur / Pengguna ----
+Route::get('/masuk', [AuthController::class, 'showLogin'])->name('user.login');
+Route::post('/masuk', [AuthController::class, 'login'])->middleware('throttle:10,1')->name('user.login.submit');
+Route::get('/daftar', [AuthController::class, 'showRegister'])->name('user.register');
+Route::post('/daftar', [AuthController::class, 'register'])->middleware('throttle:10,1')->name('user.register.submit');
+Route::get('/akun', [AuthController::class, 'account'])->middleware('auth')->name('user.account');
+Route::post('/keluar', [AuthController::class, 'logout'])->name('user.logout');
+
 // ---- Admin ----
 Route::prefix('admin')->name('admin.')->group(function () {
     Route::get('login', [Admin\AuthController::class, 'showLogin'])->name('login');
@@ -36,6 +45,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
 
     Route::middleware(['auth', EnsureAdmin::class])->group(function () {
         Route::post('logout', [Admin\AuthController::class, 'logout'])->name('logout');
+        Route::post('lihat-website', [Admin\AuthController::class, 'viewSite'])->name('view-site');
 
         Route::get('/', [Admin\DashboardController::class, 'index'])->name('dashboard');
 
