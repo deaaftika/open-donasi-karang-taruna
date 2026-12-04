@@ -8,16 +8,9 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="{{ asset('css/donasi.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/donasi.css') }}?v={{ filemtime(public_path('css/donasi.css')) }}">
 </head>
 <body>
-    <div class="portal-bar">
-        <div class="container">
-            <a href="{{ config('donasi.portal_url') }}">&larr; Kembali ke portal {{ config('donasi.portal_name') }}</a>
-            <span>Donasi tanpa perlu daftar atau login</span>
-        </div>
-    </div>
-
     <header class="site-header">
         <div class="container">
             <a class="brand" href="{{ route('home') }}">Open Donasi<small>{{ config('donasi.portal_name') }}</small></a>
@@ -25,6 +18,7 @@
                 <a href="{{ route('home') }}" @class(['active' => request()->routeIs('home')])>Beranda</a>
                 <a href="{{ route('program.index') }}" @class(['active' => request()->routeIs('program.*')])>Program</a>
                 <a href="{{ route('donasi.track') }}" @class(['active' => request()->routeIs('donasi.track')])>Cek donasi</a>
+                <a class="nav-admin" href="{{ route('admin.login') }}">Login Admin</a>
             </nav>
         </div>
     </header>
