@@ -10,19 +10,19 @@ class HomeController extends Controller
     public function index()
     {
         $programs = Program::withCollected()
-            ->where('status', 'berjalan')
-            ->latest()
+            ->where('status_program', Program::STATUS_ACTIVE)
+            ->latest('id_program')
             ->take(6)
             ->get();
 
         $stats = [
-            'collected' => (int) Donation::where('status', Donation::VERIFIED)->sum('amount'),
-            'donors' => Donation::where('status', Donation::VERIFIED)->count(),
+            'collected' => (int) Donation::where('status_donasi', Donation::VERIFIED)->sum('nominal'),
+            'donors' => Donation::where('status_donasi', Donation::VERIFIED)->count(),
             'programs' => Program::count(),
         ];
 
-        $recent = Donation::with('program')
-            ->where('status', Donation::VERIFIED)
+        $recent = Donation::with(['program', 'donor'])
+            ->where('status_donasi', Donation::VERIFIED)
             ->latest('verified_at')
             ->take(5)
             ->get();

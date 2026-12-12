@@ -10,19 +10,24 @@ class RecapController extends Controller
 {
     public function index()
     {
-        // FR-18: jumlah donasi per status dan dana terkumpul per kategori.
-        $byStatus = Donation::selectRaw('status, count(*) as total, sum(amount) as nominal')
-            ->groupBy('status')
+        $rawByStatus = Donation::selectRaw('status_donasi, count(*) as total, sum(nominal) as nominal')
+            ->groupBy('status_donasi')
             ->get()
-            ->keyBy('status');
+            ->keyBy('status_donasi');
 
-        $byCategory = DB::table('programs')
-            ->leftJoin('donations', function ($join) {
-                $join->on('donations.program_id', '=', 'programs.id')
-                    ->where('donations.status', Donation::VERIFIED);
+        $byStatus = collect([
+            'menunggu' => $rawByStatus->get(Donation::PENDING),
+            'terverifikasi' => $rawByStatus->get(Donation::VERIFIED),
+            'ditolak' => $rawByStatus->get(Donation::REJECTED),
+        ])->filter();
+
+        $byCategory = DB::table('program_donasi')
+            ->leftJoin('donasi', function ($join) {
+                $join->on('donasi.id_program', '=', 'program_donasi.id_program')
+                    ->where('donasi.status_donasi', Donation::VERIFIED);
             })
-            ->selectRaw('programs.category, count(donations.id) as donations_count, coalesce(sum(donations.amount),0) as collected')
-            ->groupBy('programs.category')
+            ->selectRaw('program_donasi.kategori as category, count(donasi.id_donasi) as donations_count, coalesce(sum(donasi.nominal),0) as collected')
+            ->groupBy('program_donasi.kategori')
             ->get();
 
         return view('admin.laporan.rekap', compact('byStatus', 'byCategory'));

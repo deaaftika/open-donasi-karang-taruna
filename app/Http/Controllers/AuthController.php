@@ -76,8 +76,8 @@ class AuthController extends Controller
                     $fail('Masukkan email atau nomor HP yang valid (contoh: 0812xxxxxxxx).');
                 }
             }],
-            'email' => ['nullable', 'email', Rule::unique('users', 'email')],
-            'phone' => ['nullable', 'string', Rule::unique('users', 'phone')],
+            'email' => ['nullable', 'email', Rule::unique('admin', 'email')],
+            'phone' => ['nullable', 'string', Rule::unique('admin', 'phone')],
             'password' => ['required', 'string', 'min:6', 'confirmed'],
         ], [
             'name.required' => 'Masukkan nama lengkap.',
@@ -89,11 +89,15 @@ class AuthController extends Controller
             'password.confirmed' => 'Konfirmasi kata sandi tidak cocok.',
         ]);
 
+        $username = substr($data['email'] ?: $data['phone'], 0, 50);
+
         $user = User::create([
-            'name' => $data['name'],
+            'nama_admin' => $data['name'],
+            'username' => $username,
             'email' => $data['email'],
             'phone' => $data['phone'],
             'password' => $data['password'],
+            'is_admin' => false,
         ]);
 
         Auth::login($user, true);
@@ -108,7 +112,10 @@ class AuthController extends Controller
         $contacts = array_values(array_filter([$user->email, $user->phone]));
         $donations = empty($contacts)
             ? collect()
-            : Donation::with('program')->whereIn('contact', $contacts)->latest()->get();
+            : Donation::with(['program', 'donor', 'paymentProof'])
+                ->whereHas('donor', fn ($q) => $q->whereIn('kontak', $contacts))
+                ->latest('id_donasi')
+                ->get();
 
         return view('auth.account', compact('user', 'donations'));
     }

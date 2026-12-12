@@ -18,7 +18,7 @@ class FundReportController extends Controller
         $program->load('fundReports.recorder');
 
         $collected = $program->collected;
-        $spent = (int) $program->fundReports->where('status', FundReport::ACTIVE)->sum('amount');
+        $spent = (int) $program->fundReports->where('status', FundReport::ACTIVE)->sum('jumlah_dana');
 
         return view('admin.laporan.index', [
             'program' => $program,
@@ -62,12 +62,12 @@ class FundReportController extends Controller
         try {
             DB::transaction(function () use ($program, $data, $request, $proofPath, $photoPath) {
                 // Kunci baris program supaya dua pencatatan bersamaan tidak sama-sama lolos.
-                Program::whereKey($program->id)->lockForUpdate()->first();
+                Program::whereKey($program->id_program)->lockForUpdate()->first();
 
-                $collected = (int) Donation::where('program_id', $program->id)
-                    ->where('status', Donation::VERIFIED)->sum('amount');
-                $spent = (int) FundReport::where('program_id', $program->id)
-                    ->where('status', FundReport::ACTIVE)->sum('amount');
+                $collected = (int) Donation::where('id_program', $program->id_program)
+                    ->where('status_donasi', Donation::VERIFIED)->sum('nominal');
+                $spent = (int) FundReport::where('id_program', $program->id_program)
+                    ->where('status', FundReport::ACTIVE)->sum('jumlah_dana');
                 $balance = $collected - $spent;
 
                 if ($data['amount'] > $balance) {
@@ -77,16 +77,16 @@ class FundReportController extends Controller
                 }
 
                 FundReport::create([
-                    'program_id' => $program->id,
-                    'title' => $data['title'],
-                    'recipient' => $data['recipient'],
-                    'method' => $data['method'],
-                    'description' => $data['description'] ?? null,
-                    'amount' => $data['amount'],
-                    'spent_at' => $data['spent_at'],
-                    'photo_path' => $photoPath,
-                    'proof_path' => $proofPath,
-                    'recorded_by' => $request->user()->id,
+                    'id_program' => $program->id_program,
+                    'id_admin' => $request->user()->id_admin,
+                    'judul' => $data['title'],
+                    'tujuan_penyaluran' => $data['recipient'],
+                    'metode' => $data['method'],
+                    'keterangan' => $data['description'] ?? null,
+                    'jumlah_dana' => $data['amount'],
+                    'tanggal_penyaluran' => $data['spent_at'],
+                    'dokumentasi' => $photoPath,
+                    'file_bukti' => $proofPath,
                     'status' => FundReport::ACTIVE,
                 ]);
             });
@@ -105,19 +105,19 @@ class FundReportController extends Controller
     /** Catatan tidak dihapus; dibatalkan dengan alasan supaya jejaknya tetap ada. */
     public function cancel(Request $request, Program $program, FundReport $report)
     {
-        abort_unless($report->program_id === $program->id, 404);
+        abort_unless($report->id_program === $program->id_program, 404);
 
         $data = $request->validate([
             'cancel_reason' => ['required', 'string', 'max:255'],
         ], ['cancel_reason.required' => 'Tulis alasan pembatalan.']);
 
-        $changed = FundReport::whereKey($report->id)
+        $changed = FundReport::whereKey($report->id_penyaluran)
             ->where('status', FundReport::ACTIVE)
             ->update([
                 'status' => FundReport::CANCELLED,
-                'cancel_reason' => $data['cancel_reason'],
+                'alasan_batal' => $data['cancel_reason'],
                 'cancelled_at' => now(),
-                'cancelled_by' => $request->user()->id,
+                'cancelled_by' => $request->user()->id_admin,
             ]);
 
         if (! $changed) {
@@ -130,12 +130,12 @@ class FundReportController extends Controller
     public function proof(Program $program, FundReport $report)
     {
         abort_unless(
-            $report->program_id === $program->id
-            && $report->proof_path
-            && Storage::disk('local')->exists($report->proof_path),
+            $report->id_program === $program->id_program
+            && $report->file_bukti
+            && Storage::disk('local')->exists($report->file_bukti),
             404
         );
 
-        return Storage::disk('local')->response($report->proof_path);
+        return Storage::disk('local')->response($report->file_bukti);
     }
 }

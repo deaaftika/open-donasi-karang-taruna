@@ -12,25 +12,35 @@ class ProgramController extends Controller
 {
     public function index()
     {
-        $programs = Program::withCollected()->withCount('fundReports')->latest()->paginate(15);
+        $programs = Program::withCollected()->withCount('fundReports')->latest('id_program')->paginate(15);
 
         return view('admin.program.index', compact('programs'));
     }
 
     public function create()
     {
-        return view('admin.program.form', ['program' => new Program(['status' => 'berjalan'])]);
+        return view('admin.program.form', ['program' => new Program(['status_program' => Program::STATUS_ACTIVE])]);
     }
 
     public function store(Request $request)
     {
         $data = $this->validated($request);
 
+        $payload = [
+            'id_admin' => $request->user()->id_admin,
+            'judul_program' => $data['title'],
+            'kategori' => $data['category'],
+            'deskripsi' => $data['description'],
+            'target_dana' => $data['target_amount'],
+            'tanggal_mulai' => now()->toDateString(),
+            'status_program' => $data['status'] === 'berjalan' ? Program::STATUS_ACTIVE : Program::STATUS_FINISHED,
+        ];
+
         if ($request->hasFile('image')) {
-            $data['image_path'] = $request->file('image')->store('program', 'public');
+            $payload['gambar'] = $request->file('image')->store('program', 'public');
         }
 
-        Program::create($data);
+        Program::create($payload);
 
         return redirect()->route('admin.program.index')->with('success', 'Program ditambahkan.');
     }
@@ -44,11 +54,19 @@ class ProgramController extends Controller
     {
         $data = $this->validated($request);
 
+        $payload = [
+            'judul_program' => $data['title'],
+            'kategori' => $data['category'],
+            'deskripsi' => $data['description'],
+            'target_dana' => $data['target_amount'],
+            'status_program' => $data['status'] === 'berjalan' ? Program::STATUS_ACTIVE : Program::STATUS_FINISHED,
+        ];
+
         if ($request->hasFile('image')) {
-            $data['image_path'] = $request->file('image')->store('program', 'public');
+            $payload['gambar'] = $request->file('image')->store('program', 'public');
         }
 
-        $program->update($data);
+        $program->update($payload);
 
         return redirect()->route('admin.program.index')->with('success', 'Program diperbarui.');
     }
@@ -59,20 +77,22 @@ class ProgramController extends Controller
             return back()->with('error', 'Program yang masih berjalan tidak dapat dihapus. Ubah status menjadi selesai terlebih dahulu.');
         }
 
-        if ($program->image_path) {
-            Storage::disk('public')->delete($program->image_path);
+        if ($program->gambar) {
+            Storage::disk('public')->delete($program->gambar);
         }
 
-        foreach ($program->donations()->whereNotNull('proof_path')->pluck('proof_path') as $path) {
-            Storage::disk('local')->delete($path);
-        }
-
-        foreach ($program->fundReports()->get(['proof_path', 'photo_path']) as $report) {
-            if ($report->proof_path) {
-                Storage::disk('local')->delete($report->proof_path);
+        foreach ($program->donations()->with('paymentProof')->get() as $donation) {
+            if ($donation->proof_path) {
+                Storage::disk('local')->delete($donation->proof_path);
             }
-            if ($report->photo_path) {
-                Storage::disk('public')->delete($report->photo_path);
+        }
+
+        foreach ($program->fundReports()->get(['file_bukti', 'dokumentasi']) as $report) {
+            if ($report->file_bukti) {
+                Storage::disk('local')->delete($report->file_bukti);
+            }
+            if ($report->dokumentasi) {
+                Storage::disk('public')->delete($report->dokumentasi);
             }
         }
 

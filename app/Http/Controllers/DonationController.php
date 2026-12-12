@@ -3,8 +3,11 @@
 namespace App\Http\Controllers;
 
 use App\Models\Donation;
+use App\Models\Donor;
+use App\Models\PaymentProof;
 use App\Models\Program;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 
 class DonationController extends Controller
@@ -47,25 +50,45 @@ class DonationController extends Controller
 
         // Bukti disimpan di disk privat; hanya admin yang bisa membukanya.
         $path = $request->file('proof')->store('bukti-donasi', 'local');
+        $isAnon = $request->boolean('is_anonymous');
 
-        $donation = Donation::create([
-            'program_id' => $program->id,
-            'donor_name' => $data['donor_name'],
-            'contact' => $data['contact'],
-            'amount' => $data['amount'],
-            'payment_method' => $data['payment_method'],
-            'is_anonymous' => $request->boolean('is_anonymous'),
-            'message' => $data['message'] ?? null,
-            'proof_path' => $path,
-            'status' => Donation::PENDING,
-        ]);
+        $donation = DB::transaction(function () use ($program, $data, $isAnon, $path) {
+            $donor = Donor::firstOrCreate(
+                [
+                    'nama_donatur' => $data['donor_name'],
+                    'kontak' => $data['contact'],
+                ]
+            );
 
-        return redirect()->route('donasi.success', $donation->code);
+            $donation = Donation::create([
+                'id_donatur' => $donor->id_donatur,
+                'id_program' => $program->id_program,
+                'nama_donatur_tampil' => $isAnon ? 'Anonim' : $data['donor_name'],
+                'is_anonim' => $isAnon,
+                'nominal' => $data['amount'],
+                'metode_pembayaran' => $data['payment_method'],
+                'pesan' => $data['message'] ?? null,
+                'status_donasi' => Donation::PENDING,
+                'tanggal_donasi' => now(),
+            ]);
+
+            PaymentProof::create([
+                'id_donasi' => $donation->id_donasi,
+                'file_bukti' => $path,
+                'tanggal_upload' => now(),
+            ]);
+
+            return $donation;
+        });
+
+        return redirect()->route('donasi.success', $donation->kode_donasi);
     }
 
     public function success(string $code)
     {
-        $donation = Donation::with('program')->where('code', $code)->firstOrFail();
+        $donation = Donation::with(['program', 'donor', 'paymentProof'])
+            ->where('kode_donasi', $code)
+            ->firstOrFail();
 
         return view('donasi.success', compact('donation'));
     }
@@ -76,7 +99,9 @@ class DonationController extends Controller
         $code = strtoupper(trim((string) $request->query('code')));
 
         if ($code !== '') {
-            $donation = Donation::with('program')->where('code', $code)->first();
+            $donation = Donation::with(['program', 'donor', 'paymentProof'])
+                ->where('kode_donasi', $code)
+                ->first();
         }
 
         return view('donasi.track', compact('donation', 'code'));

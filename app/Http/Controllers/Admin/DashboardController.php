@@ -11,15 +11,15 @@ class DashboardController extends Controller
     public function index()
     {
         $stats = [
-            'collected' => (int) Donation::where('status', Donation::VERIFIED)->sum('amount'),
+            'collected' => (int) Donation::where('status_donasi', Donation::VERIFIED)->sum('nominal'),
             'incoming' => Donation::count(),
-            'pending' => Donation::where('status', Donation::PENDING)->count(),
-            'active_programs' => Program::where('status', 'berjalan')->count(),
+            'pending' => Donation::where('status_donasi', Donation::PENDING)->count(),
+            'active_programs' => Program::where('status_program', Program::STATUS_ACTIVE)->count(),
         ];
 
-        $pending = Donation::with('program')
-            ->where('status', Donation::PENDING)
-            ->oldest()
+        $pending = Donation::with(['program', 'donor'])
+            ->where('status_donasi', Donation::PENDING)
+            ->oldest('id_donasi')
             ->take(8)
             ->get();
 
